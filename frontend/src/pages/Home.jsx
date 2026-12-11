@@ -5,13 +5,15 @@ import api from '../../utils/axios'
 import { FcGoogle } from "react-icons/fc";
 import { useDispatch, useSelector } from 'react-redux';
 import { setUserData } from '../redux/userSlice';
+import SideBar from '../components/Sidebar';
+import Artifact from '../components/Artifact';
+import ChatArea from '../components/ChatArea';
 
 
 
 
 function Home() {
     const userData = useSelector(state => state.user.userData)
-    console.log(userData)
     const dispatch=useDispatch()
     const handleLogin = async (token) => {
         try {
@@ -33,6 +35,15 @@ function Home() {
 
     return (
         <div className='h-screen flex bg-[#0d0f14] text-white overflow-hidden'>
+
+
+<SideBar/>
+
+<ChatArea/>
+
+<Artifact/>
+
+
             {!userData &&
                 <div className='fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur'>
 

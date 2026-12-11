@@ -61,7 +61,7 @@ export const logout=async (req,res)=>{
         })
         
     } catch (error) {
-        return re.status(200).json({
+        return res.status(200).json({
             message:`logout error ${error}`
         })
     }

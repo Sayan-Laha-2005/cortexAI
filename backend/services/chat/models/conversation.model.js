@@ -13,6 +13,6 @@ userId:{
 
 },{timestamps:true})
 
-const Conversation=mongoose.mmodel("Conversation",conversationSchema)
+const Conversation=mongoose.model("Conversation",conversationSchema)
 
 export default Conversation
