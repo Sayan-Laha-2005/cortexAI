@@ -2,10 +2,24 @@
 import React from 'react'
 import { useSelector } from 'react-redux'
 import MessageBubble from './MessageBubble'
+import LoadingAnimation from './LoadingAnimation'
+import { useRef } from 'react'
+import { useEffect } from 'react'
 
 const MessageList = () => {
     const { selectedConversation } = useSelector((state) => state.conversation)
-    const { messages } = useSelector((state) => state.message)
+    const { messages,isLoading } = useSelector((state) => state.message)
+    const bottomRef=useRef(null)
+
+    useEffect(()=>{
+        requestAnimationFrame(()=>{
+            bottomRef?.current.scrollIntoView({
+                behavior:"smooth",
+                block:"end"
+            })
+        })
+
+    },[messages?.length,isLoading])
 
     const suggestions = [
         "Write a Netflix clone",
@@ -51,8 +65,14 @@ const MessageList = () => {
                             />
                         </div>
                     ))}
+
+                    {isLoading && <LoadingAnimation/>}
+
+                    
                 </div>
             )}
+
+            <div ref={bottomRef}/>
         </div>
     )
 }

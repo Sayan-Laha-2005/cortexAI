@@ -5,10 +5,12 @@ import { vectorStore } from "../config/vectorDb.js";
 import { getModel } from "../config/llmModels.js";
 import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 import { deductCredits } from "../utils/deductCredits.js";
+import { checkAgentLimit } from "../config/agentlimit.js";
 
 
 export const pdfRag = async (state) => {
     try {
+        await checkAgentLimit(state.userId,"pdf")
 
         // 1. Read the uploaded PDF file from the temporary path
         const buffer = fs.readFileSync(state.file.path)
@@ -67,7 +69,7 @@ Use Markdown formatting.`),
         console.error(error);
         return {
             ...state,
-            aiResponse: error.message || "Failed to analyze PDF",
+            aiResponse: error?.data?.message || "Failed to analyze PDF",
         };
     } finally {
         if (state.file?.path) {
