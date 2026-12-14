@@ -96,9 +96,9 @@ function MessageBubble({ role, content, images }) {
                                 {children}
                             </td>
                         ),
-                        a: ({ children }) => (
+                        a: ({ href,children }) => (
                             <a
-                                href='href'
+                                href={href}
                                 target='_blank'
                                 rel='noreferrer'
                                 className='text-indigo-400 underline inline-flex items-center gap-1'>
@@ -162,9 +162,24 @@ function MessageBubble({ role, content, images }) {
                                 </div>
                             )
 
+                        },
 
 
+                        img:({src})=>{
+                            if(!src) return null
+                            return (
+                                <img
+                                src={src}
+                                onClick={() => setLightBox(src)}
+                                loading="lazy"
+                                onError={(e) => e.currentTarget.remove()}
+                                className="w-40 h-28 rounded-xl object-cover border border-white/10 cursor-zoom-in hover:opacity-90 transition"
+                            />
+                            )
                         }
+
+
+
 
                     }}
                 >

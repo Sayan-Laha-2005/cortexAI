@@ -48,10 +48,7 @@ export const updateConversation=async (req,res)=>{
             {
                 title: title
             },
-            {
-                new: true,
-                runValidators: true
-            }
+            {returnDocument: "after"}
         );
 
         if (!conversation) {
@@ -72,10 +69,10 @@ export const updateConversation=async (req,res)=>{
 
 export const saveMessage=async (req,res) => {
     try {
-        const {conversationId,role,content,images}=req.body
+        const {conversationId,role,content,images,artifacts}=req.body
 
         const message=await Message.create({
-            conversationId,role,content,images
+            conversationId,role,content,images,artifacts
         })
         return res.status(200).json(message)
 

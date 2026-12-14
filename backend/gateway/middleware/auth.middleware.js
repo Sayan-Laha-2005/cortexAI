@@ -18,6 +18,7 @@ const protect=async (req,res,next) => {
         }
 
         req.user=JSON.parse(session)
+        await redis.set(`user-session-${req.user.userId}`, sessionId, "EX", 7 * 24 * 60 * 60)
         next()
 
     } catch (error) {
