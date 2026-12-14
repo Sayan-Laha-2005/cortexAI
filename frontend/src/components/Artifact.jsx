@@ -72,8 +72,7 @@ function Artifact() {
     };
 
 
-    const PanelContent = ({onClose}) => {
-        return (
+    const renderPanelContent = (onClose) => (
 
             <>
 
@@ -244,8 +243,7 @@ function Artifact() {
             </>
 
 
-        )
-    }
+    )
 
 
 
@@ -282,7 +280,7 @@ function Artifact() {
                     exit={{ x: "100%" }} 
                     transition={{ duration: 0.25, ease: "easeInOut" }} className="lg:hidden fixed inset-y-0 right-0 z-50 w-[88vw] max-w-[420px] border-l border-white/[0.06] overflow-hidden"
                     >
-                        <PanelContent onClose={()=>setMobileOpen(false)}/>
+                        {renderPanelContent(() => setMobileOpen(false))}
                     </motion.div>
 
                 </>
@@ -296,7 +294,7 @@ function Artifact() {
                 transition={{ duration: 0.25, ease: "easeInOut" }}
                 className='hidden lg:flex h-full border-l border-white/[0.06] flex-col overflow-hidden shrink-0'>
 
-                <PanelContent />
+                {renderPanelContent(null)}
 
 
             </motion.div>

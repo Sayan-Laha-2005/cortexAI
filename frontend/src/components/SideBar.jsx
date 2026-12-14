@@ -9,6 +9,7 @@ import { createConversation } from '../features/createConversation'
 import logOut from '../features/logOut';
 import { setUserData } from '../redux/userSlice';
 import BillingDrawer from './BillingDrawer';
+import getCurrentUser from '../features/getCurrentUser';
 
 
 function SideBar() {
@@ -39,6 +40,12 @@ function SideBar() {
         } catch (error) {
             console.log(error)
         }
+    }
+
+    const handleOpenBilling = async () => {
+        setShowBilling(true)
+        const currentUser = await getCurrentUser()
+        if (currentUser) dispatch(setUserData(currentUser))
     }
 
     if (collapsed) {
@@ -158,7 +165,7 @@ ${mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}
                             CortexAI
                         </span>
 
-                        <span className='text-[10px] font-medium text-indigo-400 bg-indigo-500/10 border border-indigo-500/20 px-2 py-0.5 rounded-full tracking-wide'>
+                        <span className='text-[10px] font-medium text-indigo-400 bg-indigo-500/10 border border-indigo-500/20 px-2 py-0.5 rounded-full tracking-wide capitalize'>
                             {userData?.plan || "Free"}
                         </span>
                         <button className='flex items-center justify-center w-7 h-7 rounded-lg text-slate-500 hover:text-slate-200 hover:bg-white/[0.05] transition-colors duration-150 bg-transparent border-none cursor-pointer'
@@ -255,11 +262,11 @@ ${mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}
                                         <p className='text-[13.5px] font-semibold text-slate-100 truncate'>
                                             {userData?.name || "user"}
                                         </p>
-                                        <p className='text-[11px] text-slate-600 mt-px'>{`${userData?.plan}` || "Free Plan"}</p>
+                                        <p className='text-[11px] text-slate-600 mt-px'>{userData?.plan ? `${userData.plan} Plan` : "Free Plan"}</p>
                                     </div>
                                     <div className='flex gap-1'>
                                         <button
-                                            onClick={() => setShowBilling(true)}
+                                            onClick={handleOpenBilling}
                                             className='flex items-center justify-center w-7 h-7 rounded-[7px] border-none bg-transparent text-yellow-600 cursor-pointer hover:bg-white/[0.08] hover:text-slate-400 transition-all duration-150'>
                                             <Coins size={16} />
                                         </button>

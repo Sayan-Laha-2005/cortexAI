@@ -11,7 +11,7 @@ export const login = async (req, res) => {
         if (!token) {
             return res.status(400).json({ message: "Firebase token is required" });
         }
-        
+
         const decoded = await getAuth(app).verifyIdToken(token);
 
 
@@ -106,9 +106,14 @@ export const updateUserPayment = async (req, res) => {
         }
 
 
+        const planTotals = { free: 100, starter: 600, pro: 1100 }
+        user.totalCredits = Math.max(
+            user.totalCredits || 0,
+            user.credits || 0,
+            planTotals[user.plan] || 100
+        ) + credits
         user.plan = plan
         user.credits += credits;
-        user.totalCredits += credits;
         user.planExpiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)
 
         await user.save()

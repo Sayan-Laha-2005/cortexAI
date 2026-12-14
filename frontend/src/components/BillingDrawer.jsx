@@ -1,15 +1,25 @@
 import React from 'react'
-import { useSelector } from "react-redux";
+import { createPortal } from 'react-dom'
+import { useDispatch, useSelector } from "react-redux";
 import { motion, AnimatePresence } from "motion/react";
 import { Crown, X } from 'lucide-react';
 import { createOrder } from '../features/createOrder';
 import { verifyPayment } from '../features/verifyPayment';
+import getCurrentUser from '../features/getCurrentUser';
+import { setUserData } from '../redux/userSlice';
 
 
 
 
 function BillingDrawer({ open, onClose }) {
     const { userData } = useSelector(state => state.user)
+    const dispatch = useDispatch()
+    const plan = String(userData?.plan || "free").toLowerCase()
+    const planBundleCredits = { free: 100, starter: 500, pro: 1000 }[plan] ?? 100
+    const planMinimumTotal = plan === "free"
+        ? 100
+        : 100 + Math.max(1, Math.ceil(Math.max(0, (userData?.credits ?? 0) - 100) / planBundleCredits)) * planBundleCredits
+    const totalCredits = Math.max(userData?.totalCredits ?? 0, planMinimumTotal)
 
     const handleUpgrade = async (plan) => {
         try {
@@ -26,6 +36,18 @@ function BillingDrawer({ open, onClose }) {
                     try {
                         const verifyData = await verifyPayment(response);
                         console.log(verifyData);
+                        if (verifyData?.message === "Payment verified") {
+                            const addedCredits = data?.plan?.credits ?? 0
+                            const purchasedPlan = data?.plan?.id || plan
+                            const nextTotal = totalCredits + addedCredits
+                            const currentUser = await getCurrentUser()
+                            dispatch(setUserData({
+                                ...(currentUser || userData),
+                                plan: purchasedPlan,
+                                credits: currentUser?.credits ?? ((userData?.credits ?? 0) + addedCredits),
+                                totalCredits: Math.max(currentUser?.totalCredits ?? 0, nextTotal)
+                            }))
+                        }
                     } catch (error) {
                         console.error(error);
                     }
@@ -46,7 +68,7 @@ function BillingDrawer({ open, onClose }) {
     }
 
 
-    return (
+    return createPortal((
         <AnimatePresence>
 
             {open && <>
@@ -100,7 +122,7 @@ function BillingDrawer({ open, onClose }) {
                                 <div className="flex justify-between text-xs text-slate-400 mb-2">
                                     <span>Credits</span>
                                     <span>
-                                        {userData?.credits ?? 0} / {Math.max(userData?.totalCredits ?? 0, userData?.credits ?? 0, 100)}
+                                        {userData?.credits ?? 0} / {totalCredits}
                                     </span>
                                 </div>
 
@@ -111,7 +133,7 @@ function BillingDrawer({ open, onClose }) {
                                             width:
                                                 `${(
                                                 (userData?.credits ?? 0) /
-                                                Math.max(userData?.totalCredits ?? 0, userData?.credits ?? 0, 100)) * 100
+                                                totalCredits) * 100
                                                 }%`,
                                         }}
                                     />
@@ -168,7 +190,7 @@ function BillingDrawer({ open, onClose }) {
             }
 
         </AnimatePresence>
-    )
+    ), document.body)
 }
 
 export default BillingDrawer
